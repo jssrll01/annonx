@@ -7,5 +7,6 @@ import './styles/anim.css';
 import './styles/pages.css';
 import './styles/feed.css';
 import './pwa.js';
+import './guard.js';
 
 createRoot(document.getElementById('root')).render(<StrictMode><App /></StrictMode>);

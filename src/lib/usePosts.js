@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { POLL_MS, MAX_LEN } from '../config.js';
 import { fetchPosts, sendPost, normalize, len } from './api.js';
+import { check, mark, lock } from './limit.js';
 
 const KEEP = 300;
 let tmpSeq = 0;
@@ -86,11 +87,15 @@ export default function usePosts() {
       if (alive.current) {
         setPosts((c) => c.map((p) => (p.id === id ? { ...p, failed: true } : p)));
       }
-      return { ok: false, error: e && e.message ? e.message : 'ERR' };
+      const code = e && e.message ? e.message : 'ERR';
+      if (code === 'RATE' || code === 'LOCKED' || code === 'BUSY') lock(60000);
+      return { ok: false, error: code };
     }
   }, []);
 
   const retry = useCallback((p) => {
+    if (check()) return Promise.resolve({ ok: false, error: 'RATE' });
+    mark();
     setPosts((c) => c.filter((x) => x.id !== p.id));
     return send(p.text);
   }, [send]);

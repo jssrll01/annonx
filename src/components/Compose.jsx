@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { MAX_LEN } from '../config.js';
-import { len, normalize } from '../lib/api.js';
+import { len, normalize, hasLink } from '../lib/api.js';
+import { check, mark } from '../lib/limit.js';
 
 export default function Compose({ onSend }) {
   const [val, setVal] = useState('');
@@ -24,6 +25,10 @@ export default function Compose({ onSend }) {
     const t = normalize(val);
     if (!t) { bump('空っぽ / nothing to say'); return; }
     if (len(t) > MAX_LEN) { bump('五百字まで'); return; }
+    if (hasLink(t)) { bump('扉はない / no links'); return; }
+    const wait = check();
+    if (wait) { bump(wait); return; }
+    mark();
     setVal('');
     setNote('');
     if (ta.current) ta.current.focus();
