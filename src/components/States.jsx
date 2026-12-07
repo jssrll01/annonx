@@ -34,7 +34,7 @@ export function Empty() {
 }
 
 const NOTES = {
-  NOURL: 'The database URL is not set. Open src/config.js and paste your Apps Script URL.'
+  NOURL: 'The database URL is not set. Set the VITE_API_URL environment variable and rebuild.'
 };
 
 export function Failed({ note, onRetry }) {
